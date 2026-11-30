@@ -29,18 +29,19 @@ class PunchTileService : TileService() {
             // 被系统限制就在下面用调度兜底
         }
         PunchScheduler.scheduleAll(this)
-        // 磁贴同时把常驻守护和自检挂上，等于一键「完整复活」
-        KeepAlive.ensureService(this)
-        KeepAlive.scheduleChecks(this)
+        // 按当前模式复活：省电模式只补闹钟，常驻模式才拉前台服务
+        KeepAlive.applyMode(this)
         render()
     }
 
     private fun render() {
         val tile = qsTile ?: return
-        val alive = KeepAlive.serviceAlive(this) || KeepAlive.accessibilityAlive(this)
+        // 按需唤醒模式下不常驻也照样能到点干活，只要通道在就算「已就绪」
+        val armed = com.shuangka.punch.data.PunchConfig.leanMode() ||
+            KeepAlive.serviceAlive(this) || KeepAlive.accessibilityAlive(this)
         tile.label = "自动打卡"
         tile.subtitle = KeepAlive.statusText(this)
-        tile.state = if (alive) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = if (armed) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.icon = Icon.createWithResource(this, R.drawable.ic_tile)
         tile.updateTile()
     }

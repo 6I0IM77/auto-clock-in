@@ -227,10 +227,10 @@ class MainActivity : AppCompatActivity() {
                     Intent(this, PunchService::class.java)
                         .setAction(PunchService.ACTION_KEEPALIVE)
                 )
-                KeepAlive.ensureService(this)
-                PunchScheduler.scheduleAll(this)
-                KeepAlive.scheduleChecks(this)
-                Toast.makeText(this, "已拉起常驻服务、重排闹钟和自检", Toast.LENGTH_SHORT).show()
+                KeepAlive.applyMode(this)
+                val msg = if (PunchConfig.leanMode()) "已重排打卡闹钟（按需唤醒，平时不常驻）"
+                else "已拉起常驻服务、重排闹钟和自检"
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton("加入电池白名单") { _, _ -> requestIgnoreBattery() }
             .setNegativeButton("知道了", null)

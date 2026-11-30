@@ -126,6 +126,15 @@ object PunchConfig {
 
     fun setHideTask(v: Boolean) = p.edit().putBoolean("hide_task", v).apply()
 
+    /**
+     * 按需唤醒（省电）：只在打卡/提醒的闹钟时刻把进程叫起来干活，干完就退出，
+     * 平时不挂常驻前台服务、不做 15 分钟一次的自检。默认开启。
+     * 关掉则退回旧行为：常驻前台服务 + 定时自检，后台一直活着。
+     */
+    fun leanMode(): Boolean = p.getBoolean("lean_mode", true)
+
+    fun setLeanMode(v: Boolean) = p.edit().putBoolean("lean_mode", v).apply()
+
     fun setSoundOn(v: Boolean) = p.edit().putBoolean("fb_sound", v).apply()
     fun setVoiceOn(v: Boolean) = p.edit().putBoolean("fb_voice", v).apply()
     fun setVibrateOn(v: Boolean) = p.edit().putBoolean("fb_vibrate", v).apply()

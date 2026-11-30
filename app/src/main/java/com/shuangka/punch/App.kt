@@ -22,9 +22,8 @@ class App : Application() {
         // 每次冷启动都校准一次闹钟，防止系统清理后漏打卡
         PunchScheduler.scheduleAll(this)
         KeepAlive.beat(this, "冷启动")
-        // 冷启动顺手把常驻守护和自检挂上（保活链条从这里续上）
-        KeepAlive.ensureService(this)
-        KeepAlive.scheduleChecks(this)
+        // 冷启动顺手把闹钟和后台策略挂上：省电模式只排闹钟，常驻模式才拉前台服务
+        KeepAlive.applyMode(this)
         syncCalendarInBackground()
     }
 

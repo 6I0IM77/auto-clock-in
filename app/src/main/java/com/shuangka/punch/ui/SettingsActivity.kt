@@ -68,6 +68,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var swOverlay: CompoundButton
     private lateinit var swWatch: CompoundButton
     private lateinit var swHideTask: CompoundButton
+    private lateinit var swLeanMode: CompoundButton
 
     private lateinit var sbTipSeconds: SeekBar
     private lateinit var tvTipSeconds: TextView
@@ -115,6 +116,7 @@ class SettingsActivity : AppCompatActivity() {
         swOverlay = findViewById(R.id.swOverlay)
         swWatch = findViewById(R.id.swWatch)
         swHideTask = findViewById(R.id.swHideTask)
+        swLeanMode = findViewById(R.id.swLeanMode)
 
         sbTipSeconds = findViewById(R.id.sbTipSeconds)
         tvTipSeconds = findViewById(R.id.tvTipSeconds)
@@ -170,6 +172,7 @@ class SettingsActivity : AppCompatActivity() {
         swOverlay.isChecked = PunchConfig.overlayOn()
         swWatch.isChecked = PunchConfig.watchOn()
         swHideTask.isChecked = PunchConfig.hideTask()
+        swLeanMode.isChecked = PunchConfig.leanMode()
 
         // 提示停留时长（1~20 秒）
         sbTipSeconds.progress = PunchConfig.tipSeconds() - 1
@@ -220,6 +223,13 @@ class SettingsActivity : AppCompatActivity() {
         swHideTask.setOnCheckedChangeListener { _, v ->
             PunchConfig.setHideTask(v)
             applyTaskVisibility()
+        }
+        swLeanMode.setOnCheckedChangeListener { _, v ->
+            PunchConfig.setLeanMode(v)
+            // 立刻落地：开启就收掉常驻服务和自检，关闭就重新挂上
+            KeepAlive.applyMode(this)
+            tvKeepStatus.text = KeepAlive.statusText(this)
+            toast(if (v) "已开启按需唤醒：平时不占后台，到点自动叫醒" else "已开启常驻守护：后台保持运行")
         }
 
         // 页面识别
@@ -551,10 +561,11 @@ class SettingsActivity : AppCompatActivity() {
                     android.content.Intent(this, PunchService::class.java)
                         .setAction(PunchService.ACTION_KEEPALIVE)
                 )
-                KeepAlive.ensureService(this)
-                PunchScheduler.scheduleAll(this)
-                KeepAlive.scheduleChecks(this)
-                toast("已拉起常驻服务、重排闹钟和自检")
+                KeepAlive.applyMode(this)
+                toast(
+                    if (PunchConfig.leanMode()) "已重排打卡闹钟（按需唤醒，平时不常驻）"
+                    else "已拉起常驻服务、重排闹钟和自检"
+                )
             }
             .setNegativeButton("知道了", null)
             .show()

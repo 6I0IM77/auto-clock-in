@@ -98,10 +98,8 @@ class PunchService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         try {
-            PunchScheduler.scheduleAll(this)
-            // 用户划掉最近任务时，把常驻守护重新挂起来
-            KeepAlive.ensureService(this)
-            KeepAlive.scheduleChecks(this)
+            // 按当前模式收尾：省电模式只补闹钟，不把常驻服务挂回来
+            KeepAlive.applyMode(this)
         } catch (e: Exception) {
         }
     }

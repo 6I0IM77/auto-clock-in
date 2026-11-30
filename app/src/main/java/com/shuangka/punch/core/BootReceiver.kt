@@ -14,10 +14,8 @@ class BootReceiver : BroadcastReceiver() {
         ) {
             val ctx = context.applicationContext
             KeepAlive.beat(ctx, "开机")
-            PunchScheduler.scheduleAll(ctx)
-            // 开机第一件事就把常驻服务挂起来，并排上 15 分钟一次的自检
-            KeepAlive.ensureService(ctx)
-            KeepAlive.scheduleChecks(ctx)
+            // 开机把闹钟重排一遍；省电模式下不拉常驻服务，等闹钟把自己叫醒
+            KeepAlive.applyMode(ctx)
         }
     }
 }

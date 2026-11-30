@@ -45,6 +45,13 @@ object KeepAlive {
         return SimpleDateFormat("MM-dd HH:mm", Locale.CHINA).format(Date(at))
     }
 
+    /** 按需唤醒模式：只在闹钟时刻干活，平时不常驻 */
+    private fun lean(ctx: Context): Boolean = try {
+        com.shuangka.punch.data.PunchConfig.leanMode()
+    } catch (e: Exception) {
+        false
+    }
+
     /** 常驻通知（ID_RUN）还在 = 前台服务在跑 */
     fun serviceAlive(ctx: Context): Boolean = try {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -69,6 +76,7 @@ object KeepAlive {
 
     /** 一行状态，主页/磁贴共用 */
     fun statusText(ctx: Context): String = when {
+        lean(ctx) && !serviceAlive(ctx) -> "按需唤醒"
         serviceAlive(ctx) -> "在跑"
         accessibilityAlive(ctx) -> "无障碍在跑"
         stale(ctx) -> "可能被清理"
@@ -77,6 +85,13 @@ object KeepAlive {
 
     /** 点开状态时的详细说明 */
     fun detailText(ctx: Context): String = buildString {
+        if (lean(ctx)) {
+            append("模式：按需唤醒（省电）\n")
+            append("只在打卡窗口、提醒、漏卡检查的闹钟到点时把进程叫起来，干完立刻退出；"
+                + "不挂常驻通知，也不做 15 分钟一次的后台自检。\n\n")
+        } else {
+            append("模式：常驻守护\n")
+        }
         append("常驻服务：")
         append(if (serviceAlive(ctx)) "在跑 ✔" else "没有常驻通知 ✘")
         append("\n无障碍：")
@@ -95,14 +110,55 @@ object KeepAlive {
     private const val JOB_ID = 8021
     private const val CHECK_INTERVAL_MS = 15L * 60 * 1000
 
-    /** 第 1 招：拉起常驻前台服务 */
+    /** 第 1 招：拉起常驻前台服务（按需唤醒模式下不拉，只在闹钟到点时由系统叫醒） */
     fun ensureService(ctx: Context) {
+        if (lean(ctx)) {
+            // 省电模式：把残留的常驻服务和自检都收掉，防止后台一直挂着
+            stopService(ctx)
+            cancelChecks(ctx)
+            return
+        }
         KeepAliveService.start(ctx.applicationContext)
     }
 
-    /** 第 2 招：AlarmManager 每 15 分钟自检一次（allowWhileIdle，打盹也能叫醒） */
+    /** 停掉常驻守护服务（通知栏那条也会一起消失） */
+    fun stopService(ctx: Context) {
+        try {
+            ctx.applicationContext.stopService(
+                android.content.Intent(ctx.applicationContext, KeepAliveService::class.java)
+            )
+        } catch (e: Exception) {
+        }
+    }
+
+    /**
+     * 按当前模式把后台策略落地：
+     * 省电模式 = 只排打卡闹钟，收掉常驻服务与周期自检；
+     * 常驻模式 = 拉起前台服务并排上 15 分钟自检。
+     * 冷启动、开机、切换开关、一键复活都走这里。
+     */
+    fun applyMode(ctx: Context) {
+        val app = ctx.applicationContext
+        try {
+            PunchScheduler.scheduleAll(app)
+        } catch (e: Exception) {
+        }
+        if (lean(app)) {
+            stopService(app)
+            cancelChecks(app)
+        } else {
+            ensureService(app)
+            scheduleChecks(app)
+        }
+    }
+
+    /** 第 2 招：AlarmManager 每 15 分钟自检一次（allowWhileIdle，打盹也能叫醒）；省电模式下不排 */
     fun scheduleChecks(ctx: Context) {
         val app = ctx.applicationContext
+        if (lean(app)) {
+            cancelChecks(app)
+            return
+        }
         try {
             val am = app.getSystemService(android.app.AlarmManager::class.java)
             am?.setAndAllowWhileIdle(
@@ -122,12 +178,30 @@ object KeepAlive {
             am?.cancel(checkPending(ctx.applicationContext))
         } catch (e: Exception) {
         }
+        cancelJob(ctx.applicationContext)
+    }
+
+    /** 取消 JobScheduler 周期自检 */
+    private fun cancelJob(ctx: Context) {
+        try {
+            ctx.getSystemService(android.app.job.JobScheduler::class.java)?.cancel(JOB_ID)
+        } catch (e: Exception) {
+        }
     }
 
     /** 自检入口：闹钟/Job 到点、开机、磁贴点击都走这里 */
     fun checkAndReschedule(ctx: Context) {
         val app = ctx.applicationContext
         beat(app, "定时自检")
+        if (lean(app)) {
+            // 省电模式下如果还有残留的自检被触发，只校准打卡闹钟，把自检彻底收掉
+            try {
+                PunchScheduler.scheduleAll(app)
+            } catch (e: Exception) {
+            }
+            cancelChecks(app)
+            return
+        }
         // 常驻服务没了（被杀 / 被省电策略掐了）就立刻拉回来
         if (!serviceAlive(app)) ensureService(app)
         // 打卡闹钟也顺手校准一遍，防止内存被清后闹钟丢了

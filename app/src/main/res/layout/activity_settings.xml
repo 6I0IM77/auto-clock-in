@@ -387,6 +387,39 @@
 
             <View style="@style/Divider" />
 
+            <LinearLayout style="@style/Row">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="按需唤醒（省电）"
+                        android:textColor="@color/text_main"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="只在打卡和提醒的时刻唤醒，其余时间不占后台"
+                        android:textColor="@color/text_sub"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/swLeanMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView style="@style/NoteText" android:text="开启后：不挂常驻通知、不做 15 分钟一次的后台自检，只在「上班/下班打卡、提前提醒、漏卡检查」的闹钟到点时把进程叫起来，干完就退出。闹钟由系统托管，重启后会自动重排。关掉则回到常驻守护模式，后台一直活着但更占电。" />
+
+            <View style="@style/Divider" />
+
             <LinearLayout android:id="@+id/rowKeepAlive" style="@style/Row">
                 <TextView style="@style/RowLabel" android:text="保活状态" />
                 <TextView android:id="@+id/tvKeepStatus" style="@style/RowValue" android:text="待唤醒" />
