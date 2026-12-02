@@ -31,6 +31,9 @@ object Feedback {
     /** 合成语音的基础放大量：TTS 默认偏小，先整体抬 1.8 倍，再叠用户设的百分比（0~1000%） */
     private const val PCM_BASE_GAIN = 1.8
 
+    /** 拼接片段之间的静音长度（44.1kHz 下 40ms） */
+    private const val GAP_SAMPLES = 1764
+
     private var tts: TextToSpeech? = null
     private var ttsReady = false
 
@@ -67,9 +70,186 @@ object Feedback {
         if (PunchConfig.soundOn()) playSound(ctx)
         if (PunchConfig.vibrateOn()) vibrate(ctx)
         if (PunchConfig.voiceOn()) {
-            // 内置的豆包风格配音（归一化到满幅，干净不破音）
-            playClip(ctx, if (type == PunchType.IN) R.raw.voice_in else R.raw.voice_out)
+            // 内置的豆包风格配音（成功那一句 + 可选的报时句拼在一起，一次播完）
+            val base = if (type == PunchType.IN) R.raw.voice_in else R.raw.voice_out
+            if (PunchConfig.speakTime()) {
+                val ids = ArrayList<Int>()
+                ids.add(base)
+                ids.addAll(timeVoiceIds(time))
+                playClips(ctx, ids)
+            } else {
+                playClip(ctx, base)
+            }
         }
+    }
+
+    /** 报时用的音频片段：现在是 + 小时 + 点 + 分钟 + 分（整点只说「几点」） */
+    fun timeVoiceIds(time: String): List<Int> {
+        val parts = time.split(":")
+        var hour = parts.getOrNull(0)?.trim()?.toIntOrNull()
+        var minute = parts.getOrNull(1)?.trim()?.toIntOrNull()
+        if (hour == null || minute == null) {
+            val now = java.time.LocalTime.now()
+            hour = now.hour
+            minute = now.minute
+        }
+        val ids = ArrayList<Int>()
+        ids.add(R.raw.tv_now)
+        ids.addAll(numberIds(hour.coerceIn(0, 23)))
+        ids.add(R.raw.tv_dian)
+        if (minute > 0) {
+            ids.addAll(numberIds(minute.coerceIn(0, 59)))
+            ids.add(R.raw.tv_fen)
+        }
+        return ids
+    }
+
+    /** 中文数字拆成可拼接的字：18 = 十 八，23 = 二 十 三 */
+    private fun numberIds(n: Int): List<Int> {
+        val v = n.coerceIn(0, 59)
+        return when {
+            v == 0 -> listOf(digitId(0))
+            v < 10 -> listOf(digitId(v))
+            v == 10 -> listOf(R.raw.tv_10)
+            v < 20 -> listOf(R.raw.tv_10, digitId(v - 10))
+            else -> {
+                val ids = ArrayList<Int>()
+                ids.add(digitId(v / 10))
+                ids.add(R.raw.tv_10)
+                if (v % 10 != 0) ids.add(digitId(v % 10))
+                ids
+            }
+        }
+    }
+
+    private fun digitId(d: Int): Int = when (d) {
+        1 -> R.raw.tv_1
+        2 -> R.raw.tv_2
+        3 -> R.raw.tv_3
+        4 -> R.raw.tv_4
+        5 -> R.raw.tv_5
+        6 -> R.raw.tv_6
+        7 -> R.raw.tv_7
+        8 -> R.raw.tv_8
+        9 -> R.raw.tv_9
+        else -> R.raw.tv_0
+    }
+
+    /** 播多个内置音频片段：按顺序拼成一条 wav，再整体放大一次、只播一遍 */
+    fun playClips(ctx: Context, resIds: List<Int>) {
+        appCtx = ctx.applicationContext
+        if (busy || resIds.isEmpty()) return
+        busy = true
+        Thread {
+            val merged = concatClips(ctx, resIds)
+            if (merged == null) {
+                busy = false
+                return@Thread
+            }
+            amplify(merged, (PunchConfig.voiceVolume() / 100.0).coerceIn(0.0, 10.0))
+            main.post { playFile(merged) }
+        }.start()
+    }
+
+    /** 把若干内置 wav（单声道 44.1k 16bit）首尾相接成一条临时 wav */
+    private fun concatClips(ctx: Context, resIds: List<Int>): File? {
+        return try {
+            val gap = ShortArray(GAP_SAMPLES) // 片段之间留一点气口，拼起来不生硬
+            val out = java.io.ByteArrayOutputStream()
+            var total = 0
+            resIds.forEachIndexed { index, id ->
+                val bytes = ctx.resources.openRawResource(id).use { it.readBytes() }
+                val pcm = monoPcm(bytes) ?: return@forEachIndexed
+                out.write(pcm)
+                total += pcm.size / 2
+                if (index != resIds.lastIndex) {
+                    gap.forEach { s -> out.write(s.toInt() and 0xFF); out.write((s.toInt() shr 8) and 0xFF) }
+                    total += GAP_SAMPLES
+                }
+            }
+            if (total <= 0) return null
+            val pcm = out.toByteArray()
+            val f = File.createTempFile("sktime", ".wav", ctx.cacheDir)
+            f.outputStream().use { os ->
+                os.write(wavHeader(pcm.size))
+                os.write(pcm)
+            }
+            f
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun wavHeader(dataLen: Int): ByteArray {
+        val buf = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        buf.put("RIFF".toByteArray(Charsets.US_ASCII))
+        buf.putInt(36 + dataLen)
+        buf.put("WAVE".toByteArray(Charsets.US_ASCII))
+        buf.put("fmt ".toByteArray(Charsets.US_ASCII))
+        buf.putInt(16)
+        buf.putShort(1)          // PCM
+        buf.putShort(1)          // 单声道
+        buf.putInt(44100)
+        buf.putInt(88200)        // 字节率
+        buf.putShort(2)          // 块对齐
+        buf.putShort(16)         // 位深
+        buf.put("data".toByteArray(Charsets.US_ASCII))
+        buf.putInt(dataLen)
+        return buf.array()
+    }
+
+    /** 取 wav 里的单声道 16bit PCM（双声道自动混成单声道），保证拼接后不变调、不重叠 */
+    private fun monoPcm(bytes: ByteArray): ByteArray? {
+        var pos = 12
+        var channels = 1
+        var bits = 16
+        var dataStart = -1
+        var dataLen = 0
+        while (pos + 8 <= bytes.size) {
+            val id = String(bytes, pos, 4, Charsets.US_ASCII)
+            val size = readLeInt(bytes, pos + 4)
+            val body = pos + 8
+            when (id) {
+                "fmt " -> {
+                    if (body + 16 <= bytes.size) {
+                        channels = (bytes[body + 2].toInt() and 0xFF) or ((bytes[body + 3].toInt() and 0xFF) shl 8)
+                        bits = (bytes[body + 14].toInt() and 0xFF) or ((bytes[body + 15].toInt() and 0xFF) shl 8)
+                    }
+                }
+                "data" -> {
+                    dataStart = body
+                    dataLen = if (size > 0) minOf(size, bytes.size - body) else bytes.size - body
+                    break
+                }
+            }
+            if (size < 0) return null
+            pos = body + size + (size and 1)
+        }
+        if (dataStart < 0 || dataLen < 2) return null
+        if (bits != 16) return null
+        if (channels <= 1) return bytes.copyOfRange(dataStart, dataStart + (dataLen / 2) * 2)
+
+        // 双声道降混：左右取平均，输出仍是 16bit 单声道
+        val frames = dataLen / (2 * channels)
+        if (frames <= 0) return null
+        val out = ByteArray(frames * 2)
+        var i = 0
+        while (i < frames) {
+            var sum = 0
+            var c = 0
+            while (c < channels) {
+                val at = dataStart + (i * channels + c) * 2
+                var v = (bytes[at].toInt() and 0xFF) or (bytes[at + 1].toInt() shl 8)
+                if (v >= 0x8000) v -= 0x10000
+                sum += v
+                c++
+            }
+            val v = (sum / channels).coerceIn(-32768, 32767)
+            out[i * 2] = (v and 0xFF).toByte()
+            out[i * 2 + 1] = ((v shr 8) and 0xFF).toByte()
+            i++
+        }
+        return out
     }
 
     /** 播内置语音文件：先复制到缓存，按设置百分比放大波形（tanh 软限幅，不破音），再交给 MediaPlayer */

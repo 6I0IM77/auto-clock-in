@@ -118,6 +118,11 @@ object PunchConfig {
     fun vibrateOn(): Boolean = p.getBoolean("fb_vibrate", true)
     fun overlayOn(): Boolean = p.getBoolean("fb_overlay", true)
 
+    /** 打卡成功后是否语音报时（「现在是X点X分」，与成功那句同音色串起来播） */
+    fun speakTime(): Boolean = p.getBoolean("speak_time", true)
+
+    fun setSpeakTime(v: Boolean) = p.edit().putBoolean("speak_time", v).apply()
+
     /** 是否识别「我在飞书里手动打卡」的结果 */
     fun watchOn(): Boolean = p.getBoolean("watch_result", true)
 

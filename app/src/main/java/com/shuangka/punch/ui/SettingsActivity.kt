@@ -64,6 +64,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var rgMode: RadioGroup
     private lateinit var swSound: CompoundButton
     private lateinit var swVoice: CompoundButton
+    private lateinit var swSpeakTime: CompoundButton
     private lateinit var swVibrate: CompoundButton
     private lateinit var swOverlay: CompoundButton
     private lateinit var swWatch: CompoundButton
@@ -112,6 +113,7 @@ class SettingsActivity : AppCompatActivity() {
         rgMode = findViewById(R.id.rgMode)
         swSound = findViewById(R.id.swSound)
         swVoice = findViewById(R.id.swVoice)
+        swSpeakTime = findViewById(R.id.swSpeakTime)
         swVibrate = findViewById(R.id.swVibrate)
         swOverlay = findViewById(R.id.swOverlay)
         swWatch = findViewById(R.id.swWatch)
@@ -168,6 +170,7 @@ class SettingsActivity : AppCompatActivity() {
         // 反馈开关
         swSound.isChecked = PunchConfig.soundOn()
         swVoice.isChecked = PunchConfig.voiceOn()
+        swSpeakTime.isChecked = PunchConfig.speakTime()
         swVibrate.isChecked = PunchConfig.vibrateOn()
         swOverlay.isChecked = PunchConfig.overlayOn()
         swWatch.isChecked = PunchConfig.watchOn()
@@ -217,6 +220,16 @@ class SettingsActivity : AppCompatActivity() {
 
         swSound.setOnCheckedChangeListener { _, v -> PunchConfig.setSoundOn(v) }
         swVoice.setOnCheckedChangeListener { _, v -> PunchConfig.setVoiceOn(v) }
+        swSpeakTime.setOnCheckedChangeListener { _, v ->
+            PunchConfig.setSpeakTime(v)
+            if (v) {
+                // 打开时直接把报时念一遍，方便马上听到效果
+                val ids = Feedback.timeVoiceIds(
+                    "%02d:%02d".format(java.time.LocalTime.now().hour, java.time.LocalTime.now().minute)
+                )
+                Feedback.playClips(this, ids)
+            }
+        }
         swVibrate.setOnCheckedChangeListener { _, v -> PunchConfig.setVibrateOn(v) }
         swOverlay.setOnCheckedChangeListener { _, v -> PunchConfig.setOverlayOn(v) }
         swWatch.setOnCheckedChangeListener { _, v -> PunchConfig.setWatchOn(v) }
