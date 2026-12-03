@@ -59,9 +59,13 @@ object HolidayRemote {
         years.forEach { y ->
             val json = fetch(y)
             if (json != null) {
-                PunchConfig.saveRemoteCalendar(y, json)
-                memory[y] = parse(json)
-                ok += y
+                // 接口对还没公布安排的年份会返回空表，空表不算同步成功
+                val parsed = parse(json)
+                if (parsed.isNotEmpty()) {
+                    PunchConfig.saveRemoteCalendar(y, json)
+                    memory[y] = parsed
+                    ok += y
+                }
             }
         }
         if (ok.isEmpty()) error("没拿到任何年份的数据，检查一下网络")
@@ -82,7 +86,8 @@ object HolidayRemote {
         return try {
             if (conn.responseCode != 200) null
             else conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                .takeIf { it.contains("\"holiday\"") }
+                // 只有真正带日期表（"holiday":{...}）才算有效；"holiday":null 表示该年安排还没公布
+                .takeIf { it.contains("\"holiday\":{") }
         } catch (e: Exception) {
             null
         } finally {

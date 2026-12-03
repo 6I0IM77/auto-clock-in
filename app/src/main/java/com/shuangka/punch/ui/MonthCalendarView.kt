@@ -137,10 +137,11 @@ class MonthCalendarView @JvmOverloads constructor(
 
             dayPaint.color = when {
                 complete || half -> context.getColor(R.color.white)
-                missing || isFuture -> context.getColor(R.color.text_faint)
-                // 法定节假日：红字；调休上班的周末：主题色，提示这天要打卡
+                missing -> context.getColor(R.color.text_faint)
+                // 法定节假日、调休补班优先于「未来日期」，否则下个月的节假日会被当成普通日期压灰
                 holiday != null -> context.getColor(R.color.holiday)
                 makeup -> themeColor(androidx.appcompat.R.attr.colorPrimary)
+                isFuture -> context.getColor(R.color.text_faint)
                 !isWorkday -> context.getColor(R.color.text_faint)
                 else -> context.getColor(R.color.text_main)
             }
