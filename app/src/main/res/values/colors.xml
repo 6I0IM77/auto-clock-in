@@ -13,6 +13,12 @@
     <color name="warnSoft">#FDF2DF</color>
     <color name="miss_bg">#E9EBEF</color>
     <color name="divider">#ECEDF1</color>
+    <color name="divider_soft">#F1F2F5</color>
+    <color name="seg_track">#EFF1F4</color>
+    <color name="seg_on">#FFFFFF</color>
+    <color name="field_bg">#F4F5F7</color>
+    <color name="punch_off">#F0F1F4</color>
+    <color name="punch_off_pressed">#E7E9EE</color>
     <color name="white">#FFFFFF</color>
     <color name="overlay_bg">#FFFFFF</color>
     <color name="overlay_edge">#C9CFD8</color>

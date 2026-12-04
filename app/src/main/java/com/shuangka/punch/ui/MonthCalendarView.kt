@@ -51,8 +51,8 @@ class MonthCalendarView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private fun dp(value: Float) = value * density
 
-    private val weekHeight = dp(20f)
-    private val cellHeight = dp(36f)
+    private val weekHeight = dp(18f)
+    private val cellHeight = dp(32f)
     private var rows = 6
 
     private val weekPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

@@ -260,10 +260,10 @@ class MainActivity : AppCompatActivity() {
         btnPunch.text = now.countdown ?: now.buttonText
         btnPunch.isEnabled = now.canPunch
         if (now.canPunch) {
-            btnPunch.setBackgroundResource(R.drawable.bg_btn_primary)
+            btnPunch.setBackgroundResource(R.drawable.bg_punch_on)
             btnPunch.setTextColor(ContextCompat.getColor(this, R.color.white))
         } else {
-            btnPunch.setBackgroundResource(R.drawable.bg_btn_disabled)
+            btnPunch.setBackgroundResource(R.drawable.bg_punch_off)
             btnPunch.setTextColor(ContextCompat.getColor(this, R.color.text_faint))
         }
         tvWindowHint.text = now.hint

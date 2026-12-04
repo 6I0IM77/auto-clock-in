@@ -13,8 +13,16 @@
     <color name="warnSoft">#33280F</color>
     <color name="miss_bg">#2A2E36</color>
     <color name="divider">#2A2E36</color>
+    <!-- 新增 UI（设置页/主页）用的分层色，深色下要比卡片亮一档才看得出层次 -->
+    <color name="divider_soft">#23262D</color>
+    <color name="seg_track">#23272F</color>
+    <color name="seg_on">#31363F</color>
+    <color name="field_bg">#23272F</color>
+    <color name="punch_off">#262A31</color>
+    <color name="punch_off_pressed">#2E333B</color>
     <color name="white">#FFFFFF</color>
     <color name="overlay_bg">#242A33</color>
     <color name="overlay_edge">#586170</color>
+    <color name="holiday">#F87171</color>
 </resources>
 

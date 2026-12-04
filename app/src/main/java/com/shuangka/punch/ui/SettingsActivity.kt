@@ -301,7 +301,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         // 工作日日历（法定节假日 + 调休，可手动覆盖）
-        tvCalendarSource.text = "内置 ${HolidayCalendar.coveredYearRange()} + 联网"
+        tvCalendarSource.text = "内置 ${HolidayCalendar.coveredYearRange()} + 联网 · 长按日期可删除"
         findViewById<LinearLayout>(R.id.rowSyncCalendar).apply {
             setOnClickListener { syncCalendar() }
         }
@@ -498,7 +498,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun refreshCalendar() {
-        tvCalendarSource.text = "内置 ${HolidayCalendar.coveredYearRange()} + 联网"
+        tvCalendarSource.text = "内置 ${HolidayCalendar.coveredYearRange()} + 联网 · 长按日期可删除"
         tvSyncStatus.text = HolidayRemote.statusText()
 
         val today = LocalDate.now()

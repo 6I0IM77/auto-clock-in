@@ -121,58 +121,83 @@
         <item name="android:textColor">@color/text_faint</item>
     </style>
 
-    <!-- ===== 设置页专用：统一 16dp 内边距，所有文字都落在同一条竖线上 ===== -->
+    <!-- ===== 主页卡片：与设置页同一套圆角；内边距收小以在一屏内放下全部内容 ===== -->
+    <style name="MainCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_set_card</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <!-- 主页日历的上一月 / 下一月 -->
+    <style name="NavPill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_nav_pill</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingEnd">11dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/primary</item>
+    </style>
+
+    <!-- ===== 设置页专用（现代简洁版）：20dp 内边距贯穿全页，标题/行文字/分割线同一条竖线 ===== -->
     <style name="SetGroup">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">26dp</item>
-        <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:layout_marginTop">30dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/text_faint</item>
-        <item name="android:letterSpacing">0.06</item>
+        <item name="android:letterSpacing">0.1</item>
     </style>
 
     <style name="SetCard">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:background">@drawable/bg_card</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
+        <item name="android:background">@drawable/bg_set_card</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
     </style>
 
-    <!-- 同组内第二张卡片：与上一张卡片拉开距离，避免读成同一块 -->
+    <!-- 同组内第二张卡片：与上一张拉开距离，避免连成一块 -->
     <style name="SetCardSpaced">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginTop">16dp</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:background">@drawable/bg_card</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
+        <item name="android:background">@drawable/bg_set_card</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
     </style>
 
     <style name="SetRow">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_height">56dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
     </style>
 
     <style name="SetRowTall">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">64dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">12dp</item>
-        <item name="android:paddingTop">10dp</item>
-        <item name="android:paddingBottom">10dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
     </style>
 
     <style name="SetLabel">
@@ -187,6 +212,7 @@
     <style name="SetLabelV">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:singleLine">true</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/text_main</item>
     </style>
@@ -194,48 +220,126 @@
     <style name="SetValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minWidth">44dp</item>
+        <item name="android:minWidth">42dp</item>
         <item name="android:gravity">end</item>
-        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingStart">8dp</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_sub</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
 
     <style name="SetSub">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">2dp</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/text_faint</item>
     </style>
 
     <style name="SetDivider">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:layout_marginStart">16dp</item>
-        <item name="android:background">@color/divider</item>
+        <item name="android:layout_marginStart">20dp</item>
+        <item name="android:background">@color/divider_soft</item>
     </style>
 
     <style name="SetNote">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
         <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">10dp</item>
+        <item name="android:paddingBottom">14dp</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/text_faint</item>
-        <item name="android:lineSpacingExtra">2dp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
     <style name="SetSeek">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
         <item name="android:layout_marginStart">12dp</item>
         <item name="android:layout_marginEnd">12dp</item>
-        <item name="android:paddingTop">2dp</item>
-        <item name="android:paddingBottom">10dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:progressDrawable">@drawable/seek_track</item>
+        <item name="android:thumb">@drawable/seek_thumb</item>
+        <item name="android:thumbOffset">0dp</item>
     </style>
+
+    <!-- 行内的小胶囊按钮：省掉纯文字链接的单薄感；统一 64dp 宽，保证各行数值右边缘对齐 -->
+    <style name="SetPill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/primary</item>
+    </style>
+
+    <style name="SetChevron">
+        <item name="android:layout_width">18dp</item>
+        <item name="android:layout_height">18dp</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:background">@drawable/ic_chevron</item>
+    </style>
+
+    <!-- 进阶页的输入框：浅灰填充 + 圆角，去掉系统下划线 -->
+    <style name="SetInputLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_faint</item>
+    </style>
+
+    <style name="SetInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:layout_marginStart">20dp</item>
+        <item name="android:layout_marginEnd">20dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textColorHint">@color/text_faint</item>
+        <item name="android:inputType">text</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="SetSegment">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">20dp</item>
+        <item name="android:layout_marginEnd">20dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="android:padding">4dp</item>
+    </style>
+
+    <style name="SetSegmentItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">42dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/sel_segment</item>
+        <item name="android:textColor">@color/sel_segment_text</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
 
 </resources>
 
