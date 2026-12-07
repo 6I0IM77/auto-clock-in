@@ -30,11 +30,11 @@ data class MonthStats(
     val rate: Int
 )
 
-/** 本周（周一 → 今天）的统计 */
+/** 本周（周一 → 周日）的统计 */
 data class WeekStats(
-    /** 双卡齐全的天数 */
+    /** 双卡齐全的天数（只统计已经过去的日子） */
     val complete: Int,
-    /** 周一 → 今天之间的工作日数量（应出勤） */
+    /** 本周整周的工作日数量（应出勤，含今天之后的日子） */
     val workdays: Int
 )
 
@@ -126,16 +126,21 @@ object PunchStore {
         return !LocalTime.now().isBefore(window.end)
     }
 
-    /** 本周统计：周一 → 今天，双卡齐全的天数 / 应出勤的工作日数 */
+    /**
+     * 本周统计：
+     * - workdays = 本周一 → 周日的实际工作日数（按节假日/调休日历算），是「应出勤」的口径；
+     * - complete = 周一 → 今天里双卡齐全的天数，未来日子还没有记录，不算。
+     */
     fun weekStats(ctx: Context, today: LocalDate = LocalDate.now()): WeekStats {
         val monday = today.minusDays((today.dayOfWeek.value - 1).toLong())
+        val sunday = monday.plusDays(6)
         var complete = 0
         var workdays = 0
         var day = monday
-        while (!day.isAfter(today)) {
+        while (!day.isAfter(sunday)) {
             if (HolidayCalendar.isWorkday(day)) {
                 workdays++
-                if (get(ctx, day)?.complete == true) complete++
+                if (!day.isAfter(today) && get(ctx, day)?.complete == true) complete++
             }
             day = day.plusDays(1)
         }
