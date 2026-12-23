@@ -267,6 +267,36 @@
                 android:id="@+id/sbTipSeconds"
                 style="@style/SetSeek"
                 android:max="19" />
+
+            <View style="@style/SetDivider" />
+
+            <LinearLayout style="@style/SetRowTall">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/SetLabelV" android:text="自定义提示背景透明度" />
+
+                    <TextView style="@style/SetSub" android:text="关闭时背景固定不透明" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swTipCustomBg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/rowTipBgAlpha" style="@style/SetRow">
+                <TextView style="@style/SetLabel" android:text="背景不透明度" />
+                <TextView android:id="@+id/tvTipBgAlpha" style="@style/SetValue" android:text="100%" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/sbTipBgAlpha"
+                style="@style/SetSeek"
+                android:max="100" />
         </LinearLayout>
 
         <!-- ④ 工作日日历 -->

@@ -11,8 +11,8 @@ android {
         applicationId = "com.shuangka.punch"
         minSdk = 26
         targetSdk = 34
-        versionCode = 63
-        versionName = "1.0.0"
+        versionCode = 65
+        versionName = "1.0.1"
     }
 
     buildTypes {

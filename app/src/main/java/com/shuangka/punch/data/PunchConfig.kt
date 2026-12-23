@@ -154,6 +154,16 @@ object PunchConfig {
     fun tipSeconds(): Int = p.getInt("tip_seconds", 5).coerceIn(1, 20)
 
     fun setTipSeconds(v: Int) = p.edit().putInt("tip_seconds", v.coerceIn(1, 20)).apply()
+
+    /** 打卡提示背景是否自定义透明度（关闭 = 固定不透明，默认关闭） */
+    fun tipCustomAlpha(): Boolean = p.getBoolean("tip_custom_alpha", false)
+
+    fun setTipCustomAlpha(v: Boolean) = p.edit().putBoolean("tip_custom_alpha", v).apply()
+
+    /** 打卡提示背景不透明度 0~100（100 = 完全不透明，仅 tipCustomAlpha() 开启时生效） */
+    fun tipBgAlpha(): Int = p.getInt("tip_bg_alpha", 100).coerceIn(0, 100)
+
+    fun setTipBgAlpha(v: Int) = p.edit().putInt("tip_bg_alpha", v.coerceIn(0, 100)).apply()
     fun setWatchOn(v: Boolean) = p.edit().putBoolean("watch_result", v).apply()
 
     // ---------- 飞书页面识别 ----------

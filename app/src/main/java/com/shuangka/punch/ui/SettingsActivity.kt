@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.View
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.RadioGroup
@@ -73,6 +74,10 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var sbTipSeconds: SeekBar
     private lateinit var tvTipSeconds: TextView
+    private lateinit var swTipCustomBg: CompoundButton
+    private lateinit var sbTipBgAlpha: SeekBar
+    private lateinit var tvTipBgAlpha: TextView
+    private lateinit var rowTipBgAlpha: View
 
     private lateinit var sbVoiceVolume: SeekBar
     private lateinit var tvVoiceVolume: TextView
@@ -122,6 +127,10 @@ class SettingsActivity : AppCompatActivity() {
 
         sbTipSeconds = findViewById(R.id.sbTipSeconds)
         tvTipSeconds = findViewById(R.id.tvTipSeconds)
+        swTipCustomBg = findViewById(R.id.swTipCustomBg)
+        sbTipBgAlpha = findViewById(R.id.sbTipBgAlpha)
+        tvTipBgAlpha = findViewById(R.id.tvTipBgAlpha)
+        rowTipBgAlpha = findViewById(R.id.rowTipBgAlpha)
 
         sbVoiceVolume = findViewById(R.id.sbVoiceVolume)
         tvVoiceVolume = findViewById(R.id.tvVoiceVolume)
@@ -185,6 +194,31 @@ class SettingsActivity : AppCompatActivity() {
                 val sec = (progress + 1).coerceIn(1, 20)
                 tvTipSeconds.text = "$sec 秒"
                 if (fromUser) PunchConfig.setTipSeconds(sec)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
+
+        // 打卡提示背景透明度：默认关闭（固定不透明），开启后用滑块自定义 0~100%
+        fun applyTipBgAlphaVisibility() {
+            val show = PunchConfig.tipCustomAlpha()
+            rowTipBgAlpha.visibility = if (show) View.VISIBLE else View.GONE
+            sbTipBgAlpha.visibility = if (show) View.VISIBLE else View.GONE
+        }
+        swTipCustomBg.isChecked = PunchConfig.tipCustomAlpha()
+        sbTipBgAlpha.progress = PunchConfig.tipBgAlpha()
+        tvTipBgAlpha.text = "${PunchConfig.tipBgAlpha()}%"
+        applyTipBgAlphaVisibility()
+        swTipCustomBg.setOnCheckedChangeListener { _, v ->
+            PunchConfig.setTipCustomAlpha(v)
+            applyTipBgAlphaVisibility()
+        }
+        sbTipBgAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                val pct = progress.coerceIn(0, 100)
+                tvTipBgAlpha.text = "$pct%"
+                if (fromUser) PunchConfig.setTipBgAlpha(pct)
             }
 
             override fun onStartTrackingTouch(bar: SeekBar) {}

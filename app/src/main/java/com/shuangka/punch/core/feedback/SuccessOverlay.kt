@@ -15,6 +15,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.Log
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import com.shuangka.punch.data.PunchConfig
@@ -23,13 +24,13 @@ import com.shuangka.punch.data.PunchType
 /**
  * 打卡成功的中央提示 —— 完全自绘，颜色固定，不读主题、不读资源里的背景色。
  *
- * 反复“看起来透明”的原因不在颜色值，而在窗口层：
- *   1. 新加的窗口默认会跑一段系统入场动画（淡入），动画期间整窗 alpha 小于 1，
- *      这时截图/肉眼看到的就是“半透明”，所以这里显式 windowAnimations = 0 关掉；
- *   2. 窗口格式用 PixelFormat.TRANSLUCENT —— 只有四角那一点点做圆角的地方是透明的，
- *      卡片主体由整块实色铺满，不存在“透出背后文字”的情况；
- *   3. 内容全部由一个 View 在 onDraw 里用实色画满，没有 drawable、没有布局文件、
- *      没有任何 alpha 设置。
+ * 关于“看起来半透明”：
+ *   1. 新加的窗口默认会跑一段系统入场动画（淡入），所以显式 windowAnimations = 0 并用
+ *      alpha = 1f + 220ms 后写回兜底；
+ *   2. vivo OriginOS 会把带 FLAG_NOT_TOUCHABLE 的悬浮窗判定为“幽灵悬浮窗”，
+ *      系统强制把窗口 alpha 降到 0.8（内容整体发灰、透出背后界面）。去掉该标志、
+ *      改为可触摸窗口 + FLAG_NOT_TOUCH_MODAL + 点击卡片即收起，窗口才能保持真正不透明；
+ *   3. 背景不透明度可用设置里的「自定义提示背景透明度」自行调节（0~100%，默认 100% 不透明）。
  */
 object SuccessOverlay {
 
@@ -85,13 +86,20 @@ object SuccessOverlay {
         val night = (ctx.resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
+        // 背景默认全不透明；只有用户在设置里打开「自定义背景透明度」才按滑块值铺底
+        val bgAlphaPct = if (PunchConfig.tipCustomAlpha()) PunchConfig.tipBgAlpha() else 100
+        val baseBg = if (night) DARK_BG else LIGHT_BG
+        val bgColor = if (bgAlphaPct >= 100) baseBg else {
+            (baseBg and 0x00FFFFFF) or ((bgAlphaPct * 255 / 100).coerceIn(0, 255) shl 24)
+        }
+
         val view = TipView(
             ctx,
             badge = badge,
             title = title,
             warm = warm,
             extra = extra,
-            bgColor = if (night) DARK_BG else LIGHT_BG,
+            bgColor = bgColor,
             colorTitle = if (night) DARK_TITLE else LIGHT_TITLE,
             colorWarm = if (night) DARK_WARM else LIGHT_WARM,
             colorFaint = if (night) DARK_FAINT else LIGHT_FAINT,
@@ -105,12 +113,17 @@ object SuccessOverlay {
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
 
+        // 注意：不能加 FLAG_NOT_TOUCHABLE。
+        // vivo OriginOS 等系统会把「不可触摸」的悬浮窗当成“幽灵悬浮窗”，强制把窗口 alpha 压到 0.8，
+        // 表现就是卡片背景永远半透明、透出背后的界面（实测 mAttrs alpha=0.8，写回 1.0 也会被系统改掉）。
+        // 所以改成可触摸窗口 + FLAG_NOT_TOUCH_MODAL：卡片以外区域的点击照常穿透到下层，
+        // 卡片本身点击即关闭（见 TipView.onTouchEvent），既不被降透明度，也不挡操作。
         val params = WindowManager.LayoutParams(
             view.measuredWidth,
             view.measuredHeight,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -142,7 +155,7 @@ object SuccessOverlay {
         Log.i(
             TAG,
             "shown ${view.measuredWidth}x${view.measuredHeight} night=$night " +
-                "format=TRANSLUCENT rounded corner, alpha=${params.alpha} anim=0"
+                "format=TRANSLUCENT rounded corner, alpha=${params.alpha} anim=0 bgAlpha=$bgAlphaPct"
         )
 
         val seconds = PunchConfig.tipSeconds().coerceIn(1, 20)
@@ -306,6 +319,14 @@ object SuccessOverlay {
             }
 
             canvas.restore()
+        }
+
+        /** 卡片本身是可触摸窗口（避免系统降透明度），点一下就收起 */
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.action == MotionEvent.ACTION_DOWN) {
+                SuccessOverlay.dismiss()
+            }
+            return true
         }
     }
 }
